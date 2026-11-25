@@ -65,6 +65,32 @@
   .panel button.item span{color:var(--gold);font-size:11px}
   .panel button.item:active{background:#22201f}
 
+  /* ---- portada ---- */
+  #book{--u:3px}
+  .face.cover{background:radial-gradient(120% 90% at 50% 35%,#2a2826 0%,#151413 75%);color:var(--paper)}
+  .cv{position:absolute;inset:calc(var(--u)*4);border:1px solid rgba(232,181,85,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .cv::before{content:"";position:absolute;inset:calc(var(--u)*1.4);border:1px solid rgba(232,181,85,.18);pointer-events:none}
+  .face .cv-logo{width:calc(var(--u)*40);height:auto;margin-bottom:calc(var(--u)*3.5)}
+  .cv-sub{font-size:calc(var(--u)*2.3);letter-spacing:.34em;color:var(--gold);display:flex;align-items:center;gap:calc(var(--u)*2.5)}
+  .cv-sub::before,.cv-sub::after{content:"";width:calc(var(--u)*7);height:1px;background:rgba(232,181,85,.6)}
+  .cv-welcome{font-family:Italiana,serif;font-size:calc(var(--u)*13);letter-spacing:.04em;margin-top:calc(var(--u)*13);line-height:1}
+  .cv-text{font-size:calc(var(--u)*2.7);letter-spacing:.06em;color:#c9c4ba;margin-top:calc(var(--u)*3);line-height:1.6}
+  .cv-meals{font-size:calc(var(--u)*2.2);letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:calc(var(--u)*9)}
+  .cv-cta{margin-top:calc(var(--u)*6);font:600 calc(var(--u)*2.4) Montserrat;letter-spacing:.2em;text-transform:uppercase;color:#151413;background:var(--gold);padding:calc(var(--u)*2.2) calc(var(--u)*5);border-radius:999px;cursor:pointer}
+
+  /* ---- índice ---- */
+  .face.toc{background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+  .toc-band{background:linear-gradient(90deg,#1e1d1c,#0c0c0c);color:var(--paper);font-family:Italiana,serif;font-size:calc(var(--u)*9);letter-spacing:.06em;text-align:center;padding:calc(var(--u)*3) 0 calc(var(--u)*2.4);margin-top:calc(var(--u)*7)}
+  .toc-intro{text-align:center;font-size:calc(var(--u)*2.3);letter-spacing:.22em;text-transform:uppercase;color:#7c776e;margin:calc(var(--u)*4.5) 0 calc(var(--u)*2.5)}
+  .toc-list{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:0 calc(var(--u)*8) calc(var(--u)*7)}
+  .toc-item{display:flex;align-items:baseline;gap:calc(var(--u)*2);width:100%;background:none;border:0;padding:calc(var(--u)*1.6) 0;color:var(--ink);cursor:pointer;text-align:left;font:700 calc(var(--u)*3.1) Montserrat;letter-spacing:.06em;text-transform:uppercase}
+  .toc-item .lead{flex:1;border-bottom:1px dashed #a8a399;transform:translateY(calc(var(--u)*-.8))}
+  .toc-item .num{font-family:Italiana,serif;font-weight:400;font-size:calc(var(--u)*4.6);color:#b8862e;letter-spacing:0;min-width:calc(var(--u)*6);text-align:right}
+  .toc-item:active{opacity:.55}
+  .toc-foot{position:absolute;right:calc(var(--u)*6);bottom:calc(var(--u)*3.5);width:calc(var(--u)*11);opacity:.9}
+  .face .toc-foot{height:auto}
+  .hbtn:disabled{opacity:.3}
+
   #zoom{position:fixed;inset:0;z-index:50;background:#0b0b0b;display:none}
   #zoom.open{display:block}
   #zoom .scroller{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}
@@ -105,6 +131,8 @@
 
 <script>
 const PAGES = [
+  {html:'cover', name:'Bienvenidos'},
+  {html:'toc', name:'Índice'},
   {img:'p/1.jpg', name:'Para picar · Combos'},
   {img:'p/2.jpg', name:'Nuestros platos'},
   {img:'p/3.jpg', name:'Hamburguesas · Sándwiches'},
@@ -121,7 +149,25 @@ let cur = 0, W = 300, H = 424, busy = false;
 
 const leaves = PAGES.map((p,i)=>{
   const l = document.createElement('div'); l.className='leaf';
-  l.innerHTML = `<div class="face front"><img src="${p.img}" alt="Menú Km 50, hoja ${i+1}: ${p.name}" ${i>1?'loading="lazy"':''}></div><div class="face back"><span>KM 50</span></div>`;
+  let front;
+  if(p.html==='cover'){
+    front = `<div class="face front cover"><div class="cv">
+      <img class="cv-logo" src="logo.png" alt="KM Bar Resto">
+      <div class="cv-sub">BINGO OASIS PILAR</div>
+      <div class="cv-welcome">Bienvenidos</div>
+      <div class="cv-text">Gracias por elegirnos.<br>Te invitamos a recorrer nuestra carta.</div>
+      <div class="cv-meals">Desayuno · Almuerzo · Merienda · Cena</div>
+      <div class="cv-cta" data-go="1">Abrir la carta ›</div>
+    </div></div>`;
+  } else if(p.html==='toc'){
+    const items = PAGES.map((q,k)=> q.img ? `<button class="toc-item" data-go="${k}"><span>${q.name}</span><span class="lead"></span><span class="num">${String(k+1).padStart(2,'0')}</span></button>` : '').join('');
+    front = `<div class="face front toc"><div class="toc-band">Índice</div>
+      <div class="toc-intro">Tocá una sección para ir directo</div>
+      <div class="toc-list">${items}</div></div>`;
+  } else {
+    front = `<div class="face front"><img src="${p.img}" alt="Menú Km 50, hoja ${i+1}: ${p.name}" ${i>3?'loading="lazy"':''}></div>`;
+  }
+  l.innerHTML = front + `<div class="face back"><span>KM 50</span></div>`;
   book.appendChild(l); return l;
 });
 const dots = document.getElementById('dots');
@@ -138,6 +184,7 @@ function layout(){
   const aw = st.width - 20, ah = st.height - 16;
   W = Math.min(aw, ah/RATIO, 760); H = W*RATIO;
   book.style.width = W+'px'; book.style.height = H+'px';
+  book.style.setProperty('--u', (W/100)+'px');
   document.getElementById('stage').style.perspective = Math.round(W*3.2)+'px';
   const spread = st.width >= 2*W + 60;
   book.style.transform = spread ? `translateX(${W/2}px)` : 'none';
@@ -162,7 +209,8 @@ function render(instant){
   document.getElementById('prev').disabled = cur===0;
   document.getElementById('next').disabled = cur===N-1;
   // preload neighbours
-  [cur+1,cur+2].forEach(k=>{ if(PAGES[k]) leaves[k].querySelector('img').loading='eager'; });
+  [cur+1,cur+2].forEach(k=>{ const im = PAGES[k] && leaves[k].querySelector('.face.front > img'); if(im) im.loading='eager'; });
+  document.getElementById('zoomBtn').disabled = !PAGES[cur].img;
 }
 function animateLeaf(l, deg, done){
   l._anim = true; l.classList.remove('gone','instant');
@@ -199,7 +247,7 @@ let drag=null;
 const stage=document.getElementById('stage');
 stage.addEventListener('pointerdown',e=>{
   if(busy || e.button>0) return;
-  drag={x0:e.clientX,y0:e.clientY,t0:performance.now(),dir:0,leaf:null,id:e.pointerId};
+  drag={x0:e.clientX,y0:e.clientY,t0:performance.now(),dir:0,leaf:null,id:e.pointerId,target:e.target};
 });
 stage.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id) return;
@@ -224,6 +272,8 @@ function endDrag(e){
   const d=drag; drag=null;
   if(!d.dir){ // treat as tap
     const dx=e.clientX-d.x0, dy=e.clientY-d.y0;
+    const link = d.target && d.target.closest && d.target.closest('[data-go]');
+    if(link && Math.hypot(dx,dy)<10){ goTo(+link.dataset.go); return; }
     if(Math.hypot(dx,dy)<10 && performance.now()-d.t0<400){
       const r=book.getBoundingClientRect();
       if(e.clientX>r.left && e.clientX<r.right && e.clientY>r.top && e.clientY<r.bottom){
